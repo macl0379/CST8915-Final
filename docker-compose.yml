@@ -1,0 +1,76 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.11.17-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: localuser
+      RABBITMQ_DEFAULT_PASS: localpass
+    volumes:
+      - ../order-service/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  mongodb:
+    image: mongo:8.0.38
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  product-service:
+    build: ../product-service
+    ports:
+      - "127.0.0.1:3002:3002"
+  order-service:
+    build: ../order-service
+    environment:
+      ORDER_QUEUE_HOSTNAME: rabbitmq
+      ORDER_QUEUE_PORT: "5672"
+      ORDER_QUEUE_USERNAME: localuser
+      ORDER_QUEUE_PASSWORD: localpass
+      ORDER_QUEUE_NAME: orders
+      ORDER_QUEUE_RECONNECT_LIMIT: "3"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+  makeline-service:
+    build: ../makeline-service
+    environment:
+      ORDER_QUEUE_URI: amqp://rabbitmq:5672
+      ORDER_QUEUE_USERNAME: localuser
+      ORDER_QUEUE_PASSWORD: localpass
+      ORDER_QUEUE_NAME: orders
+      ORDER_DB_URI: mongodb://mongodb:27017
+      ORDER_DB_NAME: orderdb
+      ORDER_DB_COLLECTION_NAME: orders
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+  store-front:
+    build: ../store-front
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - product-service
+      - order-service
+  store-admin:
+    build: ../store-admin
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      - product-service
+      - order-service
+      - makeline-service
+volumes:
+  mongo-data:
