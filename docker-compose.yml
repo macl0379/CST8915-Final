@@ -1,18 +1,4 @@
 services:
-  rabbitmq:
-    image: rabbitmq:3.11.17-management-alpine
-    environment:
-      RABBITMQ_DEFAULT_USER: localuser
-      RABBITMQ_DEFAULT_PASS: localpass
-    volumes:
-      - ../order-service/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
-    ports:
-      - "127.0.0.1:15672:15672"
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
   mongodb:
     image: mongo:8.0.38
     volumes:
@@ -66,5 +52,12 @@ services:
       - product-service
       - order-service
       - makeline-service
+  analytics-service:
+    build: ../analytics-service
+    environment:
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING}
+      ANALYTICS_CONTAINER: analytics-output
+    ports:
+      - "127.0.0.1:8000:8000"
 volumes:
   mongo-data:
