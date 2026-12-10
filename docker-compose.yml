@@ -29,17 +29,11 @@ services:
   order-service:
     build: ../order-service
     environment:
-      ORDER_QUEUE_HOSTNAME: rabbitmq
-      ORDER_QUEUE_PORT: "5672"
-      ORDER_QUEUE_USERNAME: localuser
-      ORDER_QUEUE_PASSWORD: localpass
+      SERVICE_BUS_SEND_CONNECTION_STRING: ${SERVICE_BUS_SEND_CONNECTION_STRING}
       ORDER_QUEUE_NAME: orders
-      ORDER_QUEUE_RECONNECT_LIMIT: "3"
+      PRODUCT_SERVICE_URL: http://product-service:3002
     ports:
       - "127.0.0.1:3000:3000"
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
   makeline-service:
     build: ../makeline-service
     environment:
