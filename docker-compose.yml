@@ -23,18 +23,15 @@ services:
   makeline-service:
     build: ../makeline-service
     environment:
-      ORDER_QUEUE_URI: amqp://rabbitmq:5672
-      ORDER_QUEUE_USERNAME: localuser
-      ORDER_QUEUE_PASSWORD: localpass
       ORDER_QUEUE_NAME: orders
-      ORDER_DB_URI: mongodb://mongodb:27017
-      ORDER_DB_NAME: orderdb
+      ORDER_DB_URI: ${MONGO_URI}
+      ORDER_DB_NAME: bestbuy
       ORDER_DB_COLLECTION_NAME: orders
+      EVENT_HUB_CONNECTION_STRING: ${EVENT_HUB_CONNECTION_STRING}
+      EVENT_HUB_NAME: retail-events
     ports:
       - "127.0.0.1:3001:3001"
     depends_on:
-      rabbitmq:
-        condition: service_healthy
       mongodb:
         condition: service_healthy
   store-front:
