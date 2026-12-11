@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: product-config
+  namespace: bestbuy
+data:
+  MONGO_DATABASE: bestbuy
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-config
+  namespace: bestbuy
+data:
+  ORDER_QUEUE_NAME: orders
+  PRODUCT_SERVICE_URL: http://product-service:3002
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: makeline-config
+  namespace: bestbuy
+data:
+  ORDER_DB_NAME: bestbuy
+  ORDER_QUEUE_NAME: orders
+  EVENT_HUB_NAME: retail-events
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: analytics-config
+  namespace: bestbuy
+data:
+  ANALYTICS_CONTAINER: analytics-output
