@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: store-front
+  namespace: bestbuy
+spec:
+  type: ClusterIP
+  selector: {app: store-front}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: store-front
+  namespace: bestbuy
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: store-front}
+  template:
+    metadata:
+      labels: {app: store-front}
+    spec:
+      containers:
+        - name: store-front
+          image: docker.io/macl0379/store-front:549d9c2ba443e5cfeaf5ddf7a6538eac4c2081fb
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+          startupProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 20

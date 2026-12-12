@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: makeline-service
+  namespace: bestbuy
+spec:
+  type: ClusterIP
+  selector: {app: makeline-service}
+  ports:
+    - port: 3001
+      targetPort: 3001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: makeline-service
+  namespace: bestbuy
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: makeline-service}
+  template:
+    metadata:
+      labels: {app: makeline-service}
+    spec:
+      containers:
+        - name: makeline-service
+          image: docker.io/macl0379/makeline-service:ad3b9a874388fd33ba6da5c488c67621da0a2b86
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef: {name: makeline-config}
+            - secretRef: {name: makeline-secret}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+          startupProbe:
+            httpGet: {path: /health, port: 3001}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /ready, port: 3001}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 3001}
+            periodSeconds: 20

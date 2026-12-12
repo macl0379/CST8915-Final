@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: analytics-service
+  namespace: bestbuy
+spec:
+  type: ClusterIP
+  selector: {app: analytics-service}
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-service
+  namespace: bestbuy
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: analytics-service}
+  template:
+    metadata:
+      labels: {app: analytics-service}
+    spec:
+      containers:
+        - name: analytics-service
+          image: docker.io/macl0379/analytics-service:84df6ef026e95479136cc205c7ef52e2a4a7dc20
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: analytics-config}
+            - secretRef: {name: analytics-secret}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 20
