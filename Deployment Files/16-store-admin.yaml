@@ -4,8 +4,11 @@ metadata:
   name: store-admin
   namespace: bestbuy
 spec:
-  type: ClusterIP
-  selector: {app: store-admin}
+  type: LoadBalancer
+  loadBalancerSourceRanges:
+    - YOUR_PUBLIC_IP/32
+  selector:
+    app: store-admin
   ports:
     - port: 80
       targetPort: 8081
