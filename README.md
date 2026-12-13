@@ -19,7 +19,7 @@ This proof of concept is made up of six services which are independently contain
 
 ## Demo Video
 
-🎥 [Watch Demo Video](https://youtu.be/Vi3K1WqrAyM)
+🎥 [Watch Demo Video](https://youtu.be/biCFRZ09p4M)
 
 ---
 
